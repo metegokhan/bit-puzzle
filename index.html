@@ -217,6 +217,10 @@
       align-items: center;
     }
 
+    .seg-btn.full {
+      grid-column: span 2;
+    }
+
     .pixel-editor-grid {
       display: grid;
       grid-template-columns: repeat(8, 24px);
@@ -226,6 +230,12 @@
       touch-action: none;
     }
 
+    .pixel-editor-grid.size-16 {
+      grid-template-columns: repeat(16, 15px);
+      grid-template-rows: repeat(16, 15px);
+      gap: 1px;
+    }
+
     .px-cell {
       width: 24px;
       height: 24px;
@@ -233,6 +243,12 @@
       background: #fff;
       border-radius: 2px;
       cursor: pointer;
+    }
+
+    .pixel-editor-grid.size-16 .px-cell {
+      width: 15px;
+      height: 15px;
+      border-radius: 1px;
     }
 
     .px-cell.on {
@@ -250,6 +266,15 @@
       justify-content: center;
       gap: 24px;
       flex-shrink: 0;
+    }
+
+    .pixel-solve-section.standalone {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .pixel-solve-info {
@@ -857,6 +882,10 @@
           <span data-i18n="modeCompare">📏 8–64 Bit</span>
           <small data-i18n="modeCompareSub">Öğrenme Kartı</small>
         </button>
+        <button class="seg-btn full" data-mode="tmr">
+          <span data-i18n="modeTmr">🛡️ 3-Stream Veri Kurtarma (Oy Çokluğu / TMR)</span>
+          <small data-i18n="modeTmrSub">3 eş kopya • 2/3 çoğunlukla hataları düzelt</small>
+        </button>
       </div>
     </div>
 
@@ -880,7 +909,15 @@
     </div>
 
     <div class="field hidden" id="pixelEditorField">
-      <label data-i18n="lblPixelEditor">8×8 Gizli Resim Çiz (Tıkla / Sürükle)</label>
+      <label data-i18n="lblPixelEditor">Gizli Resim Çiz (Tıkla / Sürükle)</label>
+      <div class="segmented" id="pixelSizeGroup">
+        <button type="button" class="seg-btn active" data-pxsize="8">
+          8×8 <small>64 bit (8 bayt)</small>
+        </button>
+        <button type="button" class="seg-btn" data-pxsize="16">
+          16×16 <small>256 bit (32 bayt)</small>
+        </button>
+      </div>
       <div class="pixel-editor-wrap">
         <div class="pixel-editor-grid" id="pixelEditorGrid"></div>
         <div class="presets" id="pixelPresetsContainer"></div>
@@ -891,6 +928,39 @@
       <label for="compareInput" data-i18n="lblCompareVal">Karşılaştırılacak Harf veya Sayı</label>
       <input id="compareInput" type="text" value="A" maxlength="10" />
       <div class="presets" id="comparePresetsContainer"></div>
+    </div>
+
+    <div class="field hidden" id="tmrOptsField">
+      <label data-i18n="lblTmrLayout">3-Stream Görünümü</label>
+      <div class="segmented" id="tmrLayoutGroup">
+        <button type="button" class="seg-btn active" data-tmrlayout="strips">
+          <span data-i18n="tmrStrips">📊 3 Şerit</span>
+          <small data-i18n="tmrStripsSub">Alt alta kolay</small>
+        </button>
+        <button type="button" class="seg-btn" data-tmrlayout="rings">
+          <span data-i18n="tmrRings">💿 3 Eş Halka</span>
+          <small data-i18n="tmrRingsSub">CD / Disk izi</small>
+        </button>
+      </div>
+      <label for="tmrDiffSelect" data-i18n="lblTmrDiff" style="margin-top:4px;">Zorluk (Hasar Yoğunluğu)</label>
+      <div class="corrupt-controls-row">
+        <select id="tmrDiffSelect">
+          <option value="2" data-i18n="tmrEasy">Kolay (Stream başı 2 hata)</option>
+          <option value="4" selected data-i18n="tmrMed">Orta (Stream başı 4 hata)</option>
+          <option value="7" data-i18n="tmrHard">Zor (Stream başı 7 hata)</option>
+        </select>
+        <button type="button" class="mini-btn" id="shuffleTmrBtn">🎲 <span data-i18n="btnNewGlitch">Yeni Hata</span></button>
+      </div>
+      <div class="toggle-list" style="margin-top:4px;">
+        <label class="toggle-item">
+          <input type="checkbox" id="tmrTripleDamage" checked />
+          <span data-i18n="optTmrTriple">❓ 1 Ortak Hasar (3'ünde de bozuk — tahmin et!)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="tmrShowMarks" checked />
+          <span data-i18n="optScratchMark">Çizik işareti (✕) göster (Kolay)</span>
+        </label>
+      </div>
     </div>
 
     <div class="field" id="bitWidthField">
@@ -949,8 +1019,10 @@
         <div class="corrupt-subpanel hidden" id="corruptSubpanel">
           <div class="corrupt-controls-row">
             <select id="corruptCountSelect">
-              <option value="1" data-i18n="corrupt1">1 Bozuk Bit</option>
-              <option value="2" data-i18n="corrupt2">2 Bozuk Bit</option>
+              <option value="1" data-i18n="corrupt1">Kolay (1 Bozuk Bit)</option>
+              <option value="3" data-i18n="corrupt3">Orta (3 Bozuk Bit)</option>
+              <option value="5" data-i18n="corrupt5">Zor (5 Bozuk Bit)</option>
+              <option value="8" data-i18n="corrupt8">Uzman (8 Bozuk Bit)</option>
             </select>
             <button type="button" class="mini-btn" id="shuffleCorruptBtn">🎲 <span data-i18n="btnNewGlitch">Yeni Hata</span></button>
           </div>
@@ -1022,11 +1094,43 @@
         modePixelSub: '8×8 Resim',
         modeCompare: '📏 8–64 Bit',
         modeCompareSub: 'Öğrenme Kartı',
+        modeTmr: '🛡️ 3-Stream Veri Kurtarma (Oy Çokluğu / TMR)',
+        modeTmrSub: '3 eş kopya • 2/3 çoğunlukla hataları düzelt',
         lblTitle: 'Bulmaca Başlığı',
         defaultTitleDecode: 'GİZLİ VERİ BULMACASI #1',
         defaultTitleEncode: 'GİZLİ MESAJINI YAZ! (BOŞ DİSK)',
         defaultTitlePixel: 'GİZLİ PİKSEL RESİM BULMACASI',
         defaultTitleCompare: '8 • 16 • 32 • 64 BİT KARŞILAŞTIRMA KARTI',
+        defaultTitleTmr: '3-STREAM VERİ KURTARMA GÖREVİ (TMR)',
+        lblTmrLayout: '3-Stream Görünümü',
+        tmrStrips: '📊 3 Şerit',
+        tmrStripsSub: 'Alt alta kolay',
+        tmrRings: '💿 3 Eş Halka',
+        tmrRingsSub: 'CD / Disk izi',
+        lblTmrDiff: 'Zorluk (Hasar Yoğunluğu)',
+        tmrEasy: 'Kolay (Stream başı 2 hata)',
+        tmrMed: 'Orta (Stream başı 4 hata)',
+        tmrHard: 'Zor (Stream başı 7 hata)',
+        optTmrTriple: '❓ 1 Ortak Hasar (3\'ünde de bozuk — tahmin et!)',
+        eduTmr: '<strong>Üçlü Yedeklilik (TMR / Oy Çokluğu):</strong> Uzay araçları ve disk sistemleri kritik veriyi 3 kopya saklar! Her konumda <b>3 kopyadan 2\'si</b> aynıysa gerçek bit bulunur. 3\'ünde de aynı bit bozuksa (<b>?</b>) kelimeyi tahmin ederek kurtar!',
+        tmrSubtitle: (layoutLbl, chars) => `3 Eş Kopya (A, B, C) • ${layoutLbl} • ${chars} karakter (${chars * 8} bit × 3 kopya)`,
+        tmrBadge: '3-STREAM TMR',
+        tmrMetaSub: '2/3 OY ÇOKLUĞU',
+        tmrAlertTriple: (perS) => `🛡️ GÖREV: Her kopyada ${perS} çizik var — 2/3 çoğunlukla düzelt! 1 konumda 3 kopya da bozuk (?), harfi tahmin et!`,
+        tmrAlertClean: (perS) => `🛡️ GÖREV: Her kopyada ${perS} çizik var — aynı konumdaki 3 kareden 2'si hangisiyse gerçek bit odur!`,
+        tmrLegendRight: '2/3 Çoğunluk Kuralı: A, B, C aynı sütunda 2 siyahsa → 1, 2 beyazsa → 0!',
+        tmrStripsTitle: '3 PARALEL VERİ AKIŞI (STREAM A / B / C)  •  2/3 OY ÇOKLUĞU İLE KURTAR',
+        tmrRecoveredLbl: 'KURTARILAN',
+        tmrRingsBottom: (chars) => `3-STREAM EŞMERKEZLİ DİSK (A=DIŞ • B=ORTA • C=İÇ)  •  ${chars} HARF (${chars * 8} DİLİM)`,
+        tmrTripleKey: (cNum, ch, bPos) => `❓ ORTAK HASAR (3'ünde de bozuk): ${cNum}. harf ('${ch}') → ${bPos}. bit`,
+        tmrStreamKey: (name, cnt) => `Stream ${name}: ${cnt} ayrı bit hasarlı`,
+        pxPresets16: [
+          { id: 'dino16', label: '🦖 Dinozor' },
+          { id: 'shuttle16', label: '🚀 Mekik' },
+          { id: 'castle16', label: '🏰 Kale' },
+          { id: 'cat16', label: '🐱 Kedi' },
+          { id: 'clear16', label: '🧹 Temizle' }
+        ],
         lblCompareVal: 'Karşılaştırılacak Harf, Sayı veya Emoji',
         comparePresets: [
           { val: 'A', label: "'A' (65)" },
@@ -1051,7 +1155,7 @@
         ],
         cmpCharDesc: (ch) => `Karakter '${ch}'`,
         cmpNumDesc: (n) => `Sayı ${n}`,
-        lblPixelEditor: '8×8 Gizli Resim Çiz (Tıkla / Sürükle)',
+        lblPixelEditor: 'Gizli Resim Çiz (Tıkla / Sürükle)',
         pxPresets: [
           { id: 'rocket', label: '🚀 Roket' },
           { id: 'heart', label: '❤️ Kalp' },
@@ -1094,8 +1198,10 @@
         optFragHint: 'Bloklar dağınık sırayla bağlanır',
         btnShuffle: 'Karıştır',
         optCorrupt: '⚡ Bozuk Bit / Çizik Oyunu (Hata Bul)',
-        corrupt1: '1 Bozuk Bit',
-        corrupt2: '2 Bozuk Bit',
+        corrupt1: 'Kolay (1 Bozuk Bit)',
+        corrupt3: 'Orta (3 Bozuk Bit)',
+        corrupt5: 'Zor (5 Bozuk Bit)',
+        corrupt8: 'Uzman (8 Bozuk Bit)',
         btnNewGlitch: 'Yeni Hata',
         optScratchMark: 'Çizik işareti (✕) göster (Kolay)',
         corruptAlert: (n) => `⚡ DİKKAT: Diskte ${n} BOZUK BİT (çizik) var! Anahtara uymayan harfi bul ve 1 biti düzelt.`,
@@ -1118,14 +1224,14 @@
         unitByte: 'bayt',
         unitChar: 'karakter',
         statBlankReady: 'Boş (yazılmaya hazır)',
-        statPixelUsed: '64 bit (8×8 resim • 8 bayt)',
+        statPixelUsed: (sz) => `${sz * sz} bit (${sz}×${sz} resim • ${(sz * sz) / 8} bayt)`,
         statOverflow: '%100+ (Taştı!)',
         statFilled: (pct, free) => `%${pct} dolu • ${free} bit boş`,
         warnOverflow: (fit) => `⚠ Metin disk kapasitesini aşıyor! İlk ${fit} karakter sığar. "Küçük Kareler" seçebilir veya metni kısaltabilirsiniz.`,
         warnEncoding: (cnt) => `⚠ ${cnt} karakter 8-bit'e sığmadığı için '?' oldu. 16-bit moduna geçebilirsiniz!`,
         pageSubtitle: (fmt, bpc) => `Format: ${fmt} • Her karakter ${bpc} bit (${bpc / 8} bayt)`,
-        pageSubtitlePixel: (fmt) => `Format: ${fmt} • 8×8 Siyah-Beyaz Piksel Resim (64 bit = 8 satır × 8 bit)`,
-        modeBadge: (bpc, mode) => mode === 'encode' ? `${bpc}-BİT BOŞ DİSK` : (mode === 'pixel' ? '8×8 PİKSEL RESİM' : `${bpc}-BİT MODU`),
+        pageSubtitlePixel: (fmt, sz) => `Format: ${fmt} • ${sz}×${sz} Siyah-Beyaz Piksel Resim (${sz * sz} bit = ${sz} satır × ${sz} bit)`,
+        modeBadge: (bpc, mode, sz = 8) => mode === 'encode' ? `${bpc}-BİT BOŞ DİSK` : (mode === 'pixel' ? `${sz}×${sz} PİKSEL RESİM` : `${bpc}-BİT MODU`),
         capMeta: (cap) => `Kapasite: ${cap} bit`,
         legendZeroDecode: '= 0 (BOŞ)',
         legendOneDecode: '= 1 (DOLU)',
@@ -1134,14 +1240,15 @@
         legendZeroPixel: '= 0 (BEYAZ PİKSEL)',
         legendOnePixel: '= 1 (SİYAH PİKSEL)',
         legendChar: (bpc) => `1 Harf = ${bpc} Kare`,
-        legendPixelRow: '1 Satır = 8 Bit (1 Bayt)',
+        legendPixelRow: (sz) => `1 Satır = ${sz} Bit (${sz / 8} Bayt)`,
         legendRightDecode: 'Boş kalan tüm disk kareleri 0 (beyaz) olarak devam eder.',
         legendRightEncode: 'Kendi gizli mesajını kareleri boyayarak diske yaz!',
-        legendRightPixel: 'Diskteki ilk 64 biti okuyup alttaki 8×8 ızgarayı boya!',
-        pixelSolveTitle: 'GİZLİ RESMİ ORTAYA ÇIKAR (8×8)',
-        pixelStep1: 'Diskten baştan itibaren <b>8 bit</b> oku.',
+        legendRightPixel: (sz) => `Diskteki ilk ${sz * sz} biti okuyup ${sz}×${sz} ızgarayı boya!`,
+        pixelSolveTitle: (sz) => `GİZLİ RESMİ ORTAYA ÇIKAR (${sz}×${sz})`,
+        pixelStep1: (sz) => `Diskten baştan itibaren <b>${sz} bit</b> oku.`,
         pixelStep2: 'Siyah (1) kareleri <b>1. Satır</b>a boya, beyazları (0) boş bırak.',
-        pixelStep3: 'Toplam <b>8 satırı</b> (64 bit) tamamla ve gizli resmi gör!',
+        pixelStep3: (sz) => `Toplam <b>${sz} satırı</b> (${sz * sz} bit) tamamla ve gizli resmi gör!`,
+        pixelPage2Sub: (sz) => `${sz}×${sz} Gizli Resmi Boyama Kağıdı (1. sayfadaki bitleri buraya aktar)`,
         pixelRowLbl: 'SATIR',
         answerLblDecode: (n) => `Çözülen Mesaj (${n} karakter):`,
         answerLblEncode: (n) => `Gizli Mesajını Önce Buraya Planla (en fazla ${n} karakter):`,
@@ -1189,11 +1296,43 @@
         modePixelSub: '8×8 Image',
         modeCompare: '📏 8–64 Bit',
         modeCompareSub: 'Bit Chart',
+        modeTmr: '🛡️ 3-Stream Data Recovery (Majority Vote / TMR)',
+        modeTmrSub: '3 copies • recover errors by 2-of-3 vote',
         lblTitle: 'Worksheet Title',
         defaultTitleDecode: 'SECRET DATA PUZZLE #1',
         defaultTitleEncode: 'ENCODE YOUR MESSAGE! (BLANK DISK)',
         defaultTitlePixel: 'HIDDEN PIXEL ART PUZZLE',
         defaultTitleCompare: '8 • 16 • 32 • 64 BIT COMPARISON CHART',
+        defaultTitleTmr: '3-STREAM DATA RECOVERY MISSION (TMR)',
+        lblTmrLayout: '3-Stream Layout',
+        tmrStrips: '📊 3 Strips',
+        tmrStripsSub: 'Stacked rows',
+        tmrRings: '💿 3 Aligned Rings',
+        tmrRingsSub: 'CD / Disc tracks',
+        lblTmrDiff: 'Difficulty (Glitch Density)',
+        tmrEasy: 'Easy (2 glitches / stream)',
+        tmrMed: 'Medium (4 glitches / stream)',
+        tmrHard: 'Hard (7 glitches / stream)',
+        optTmrTriple: '❓ Add 1 Triple-Damaged Bit (all 3 streams — guess it!)',
+        eduTmr: '<strong>Triple Modular Redundancy (TMR):</strong> Spacecraft & storage systems keep 3 copies of critical data! Where <b>2 out of 3 copies</b> agree, you recover the true bit. Where all 3 are scratched (<b>?</b>), guess the letter from context!',
+        tmrSubtitle: (layoutLbl, chars) => `3 Redundant Copies (A, B, C) • ${layoutLbl} • ${chars} chars (${chars * 8} bits × 3 copies)`,
+        tmrBadge: '3-STREAM TMR',
+        tmrMetaSub: '2-OF-3 MAJORITY',
+        tmrAlertTriple: (perS) => `🛡️ MISSION: Each stream has ${perS} scratches — use 2-of-3 majority vote! 1 spot is scratched in all 3 (?), guess that letter!`,
+        tmrAlertClean: (perS) => `🛡️ MISSION: Each stream has ${perS} scratches — compare A, B, C at each column; 2 out of 3 wins!`,
+        tmrLegendRight: '2-of-3 Majority Rule: If 2 of (A, B, C) are black → 1, if 2 are white → 0!',
+        tmrStripsTitle: '3 PARALLEL DATA STREAMS (STREAM A / B / C)  •  RECOVER BY 2-OF-3 MAJORITY VOTE',
+        tmrRecoveredLbl: 'RECOVERED',
+        tmrRingsBottom: (chars) => `3-STREAM CONCENTRIC DISC (A=OUTER • B=MID • C=INNER)  •  ${chars} CHARS (${chars * 8} SLICES)`,
+        tmrTripleKey: (cNum, ch, bPos) => `❓ TRIPLE-DAMAGED (all 3 streams): Char #${cNum} ('${ch}') → bit ${bPos}`,
+        tmrStreamKey: (name, cnt) => `Stream ${name}: ${cnt} single-stream glitches`,
+        pxPresets16: [
+          { id: 'dino16', label: '🦖 Dino' },
+          { id: 'shuttle16', label: '🚀 Shuttle' },
+          { id: 'castle16', label: '🏰 Castle' },
+          { id: 'cat16', label: '🐱 Cat' },
+          { id: 'clear16', label: '🧹 Clear' }
+        ],
         lblCompareVal: 'Letter, Number, or Emoji to Compare',
         comparePresets: [
           { val: 'A', label: "'A' (65)" },
@@ -1218,7 +1357,7 @@
         ],
         cmpCharDesc: (ch) => `Character '${ch}'`,
         cmpNumDesc: (n) => `Number ${n}`,
-        lblPixelEditor: 'Draw 8×8 Secret Image (Click / Drag)',
+        lblPixelEditor: 'Draw Secret Image (Click / Drag)',
         pxPresets: [
           { id: 'rocket', label: '🚀 Rocket' },
           { id: 'heart', label: '❤️ Heart' },
@@ -1261,8 +1400,10 @@
         optFragHint: 'Blocks link in scattered order',
         btnShuffle: 'Shuffle',
         optCorrupt: '⚡ Bit-Flip / Scratch Hunt (Find Error)',
-        corrupt1: '1 Corrupted Bit',
-        corrupt2: '2 Corrupted Bits',
+        corrupt1: 'Easy (1 Corrupted Bit)',
+        corrupt3: 'Medium (3 Corrupted Bits)',
+        corrupt5: 'Hard (5 Corrupted Bits)',
+        corrupt8: 'Expert (8 Corrupted Bits)',
         btnNewGlitch: 'New Glitch',
         optScratchMark: 'Show scratch mark (✕) (Easy)',
         corruptAlert: (n) => `⚡ ALERT: Disk has ${n} CORRUPTED BIT${n > 1 ? 'S' : ''}! Find the mismatched character and flip 1 bit to recover it.`,
@@ -1285,14 +1426,14 @@
         unitByte: 'bytes',
         unitChar: 'chars',
         statBlankReady: 'Blank (ready to color)',
-        statPixelUsed: '64 bits (8×8 image • 8 bytes)',
+        statPixelUsed: (sz) => `${sz * sz} bits (${sz}×${sz} image • ${(sz * sz) / 8} bytes)`,
         statOverflow: '100%+ (Overflow!)',
         statFilled: (pct, free) => `${pct}% used • ${free} bits free`,
         warnOverflow: (fit) => `⚠ Message exceeds disk capacity! Only the first ${fit} chars fit. Try "Small Cells" or shorten the message.`,
         warnEncoding: (cnt) => `⚠ ${cnt} char(s) cannot fit in 8-bit and became '?'. Switch to 16-bit mode!`,
         pageSubtitle: (fmt, bpc) => `Format: ${fmt} • Each character = ${bpc} bits (${bpc / 8} byte${bpc > 8 ? 's' : ''})`,
-        pageSubtitlePixel: (fmt) => `Format: ${fmt} • 8×8 Black & White Pixel Art (64 bits = 8 rows × 8 bits)`,
-        modeBadge: (bpc, mode) => mode === 'encode' ? `${bpc}-BIT BLANK DISK` : (mode === 'pixel' ? '8×8 PIXEL ART' : `${bpc}-BIT MODE`),
+        pageSubtitlePixel: (fmt, sz) => `Format: ${fmt} • ${sz}×${sz} Black & White Pixel Art (${sz * sz} bits = ${sz} rows × ${sz} bits)`,
+        modeBadge: (bpc, mode, sz = 8) => mode === 'encode' ? `${bpc}-BIT BLANK DISK` : (mode === 'pixel' ? `${sz}×${sz} PIXEL ART` : `${bpc}-BIT MODE`),
         capMeta: (cap) => `Capacity: ${cap} bits`,
         legendZeroDecode: '= 0 (EMPTY)',
         legendOneDecode: '= 1 (FILLED)',
@@ -1301,14 +1442,15 @@
         legendZeroPixel: '= 0 (WHITE PIXEL)',
         legendOnePixel: '= 1 (BLACK PIXEL)',
         legendChar: (bpc) => `1 Char = ${bpc} Cells`,
-        legendPixelRow: '1 Row = 8 Bits (1 Byte)',
+        legendPixelRow: (sz) => `1 Row = ${sz} Bits (${sz / 8} Byte${sz > 8 ? 's' : ''})`,
         legendRightDecode: 'All unused disk cells continue as 0 (white) squares.',
         legendRightEncode: 'Color the squares to write your secret message onto the disk!',
-        legendRightPixel: 'Read the first 64 bits from the disk and color the 8×8 grid below!',
-        pixelSolveTitle: 'REVEAL THE HIDDEN PICTURE (8×8)',
-        pixelStep1: 'Read <b>8 bits</b> at a time from the disk.',
+        legendRightPixel: (sz) => `Read the first ${sz * sz} bits from the disk and color the ${sz}×${sz} grid!`,
+        pixelSolveTitle: (sz) => `REVEAL THE HIDDEN PICTURE (${sz}×${sz})`,
+        pixelStep1: (sz) => `Read <b>${sz} bits</b> at a time from the disk.`,
         pixelStep2: 'Color black (1) squares into <b>Row 1</b>, leave white (0) blank.',
-        pixelStep3: 'Finish all <b>8 rows</b> (64 bits) to reveal the secret picture!',
+        pixelStep3: (sz) => `Finish all <b>${sz} rows</b> (${sz * sz} bits) to reveal the secret picture!`,
+        pixelPage2Sub: (sz) => `${sz}×${sz} Secret Picture Coloring Grid (transfer the bits from Page 1)`,
         pixelRowLbl: 'ROW',
         answerLblDecode: (n) => `Decoded Message (${n} characters):`,
         answerLblEncode: (n) => `Plan Your Secret Message Here First (up to ${n} chars):`,
@@ -1417,7 +1559,80 @@
         '00000000',
         '00000000',
         '00000000'
-      ]
+      ],
+      dino16: [
+        '0000000011111100',
+        '0000000111111110',
+        '0000000110111110',
+        '0000000111111110',
+        '0000000111100000',
+        '0000000111111000',
+        '0000001111000000',
+        '1000011111100000',
+        '1000111111110000',
+        '1101111111010000',
+        '1111111111000000',
+        '0111111110000000',
+        '0011111100000000',
+        '0001101100000000',
+        '0001000100000000',
+        '0001100110000000'
+      ],
+      shuttle16: [
+        '0000000110000000',
+        '0000001111000000',
+        '0000011111100000',
+        '0000011001100000',
+        '0000011001100000',
+        '0000011111100000',
+        '0000111111110000',
+        '0001111111111000',
+        '0011111111111100',
+        '0111011111101110',
+        '1110011111100111',
+        '1100011111100011',
+        '0000011001100000',
+        '0000110110110000',
+        '0000100110010000',
+        '0000001001000000'
+      ],
+      castle16: [
+        '1010100000010101',
+        '1111100000011111',
+        '1111101010011111',
+        '0111001111001110',
+        '0111011111101110',
+        '0111111111111110',
+        '0110111111110110',
+        '0110111111110110',
+        '0111111111111110',
+        '0111111001111110',
+        '0111110000111110',
+        '0111110000111110',
+        '0111110000111110',
+        '0111110000111110',
+        '1111110000111111',
+        '1111111111111111'
+      ],
+      cat16: [
+        '0010000000000100',
+        '0011000000001100',
+        '0011100000011100',
+        '0011111111111100',
+        '0011111111111100',
+        '0111111111111110',
+        '0111001111001110',
+        '0111001111001110',
+        '0111111111111110',
+        '1111111001111111',
+        '0111111111111110',
+        '1111101111011111',
+        '0011110000111100',
+        '0001111111111000',
+        '0000111111110000',
+        '0000000000000000'
+      ],
+      clear16: Array(16).fill('0000000000000000')
     };
 
     function parsePixelPreset(id) {
@@ -1429,14 +1644,20 @@
 
     const state = {
       lang: 'tr',
-      mode: 'decode', // decode | encode | pixel
+      mode: 'decode', // decode | encode | pixel | compare | tmr
       title: I18N.tr.defaultTitleDecode,
       titleCustomized: false,
       message: I18N.tr.defaultMessage,
       messageCustomized: false,
       alphabetMode: 'letters', // letters | alnum
+      pixelSize: 8, // 8 | 16
       pixelGrid: parsePixelPreset('rocket'),
       compareValue: 'A',
+      tmrLayout: 'strips', // strips | rings
+      tmrGlitchesPerStream: 4,
+      tmrTripleDamage: true,
+      tmrShowMarks: true,
+      tmrSeed: 19,
       bitsPerChar: 8,
       format: 'blocks', // blocks | punch | cd | hdd | floppy
       density: 'medium', // large | medium | small
@@ -2265,12 +2486,299 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ===== PIXEL ART EDITOR (SIDEBAR) & PRINTABLE 8x8 SOLVE GRID =====
+    // ===== 3-STREAM TMR (TRIPLE MODULAR REDUNDANCY) ENGINE & RENDERERS =====
+    function generateTMRStreams(origBits, encodedChars, glitchesPerStream, tripleDamage, seed) {
+      const totalBits = origBits.length;
+      const streams = [origBits.slice(), origBits.slice(), origBits.slice()];
+      const marks = [new Set(), new Set(), new Set()];
+      const tripleSet = new Set();
+      let tripleInfo = null;
+
+      if (totalBits === 0) return { streams, marks, tripleSet, tripleInfo };
+
+      const rng = mulberry32(seed);
+      const existingCodes = new Set(encodedChars.map(c => c.code));
+
+      // 1. Optional 1 Triple-Damaged bit (corrupted in ALL 3 streams — child must deduce!)
+      if (tripleDamage && encodedChars.length > 0) {
+        const nonSpace = [];
+        for (let i = 0; i < encodedChars.length; i++) {
+          if (encodedChars[i].ch !== ' ') nonSpace.push(i);
+        }
+        if (nonSpace.length > 0) {
+          const ci = nonSpace[Math.floor(rng() * nonSpace.length)];
+          const origCode = encodedChars[ci].code;
+          const bitPositions = [0, 1, 2, 3, 4, 5, 6, 7];
+          for (let i = bitPositions.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [bitPositions[i], bitPositions[j]] = [bitPositions[j], bitPositions[i]];
+          }
+          let chosenPos = bitPositions[0];
+          for (const pos of bitPositions) {
+            const flipped = origCode ^ (1 << (7 - pos));
+            if (!existingCodes.has(flipped)) {
+              chosenPos = pos;
+              break;
+            }
+          }
+          const gIdx = ci * 8 + chosenPos;
+          for (let st = 0; st < 3; st++) {
+            streams[st][gIdx] = streams[st][gIdx] === 1 ? 0 : 1;
+            marks[st].add(gIdx);
+          }
+          tripleSet.add(gIdx);
+          tripleInfo = { charNum: ci + 1, ch: encodedChars[ci].ch, bitPos: chosenPos + 1 };
+        }
+      }
+
+      // 2. Disjoint single-stream glitches (guaranteed 2-of-3 majority recoverable!)
+      const pool = [];
+      for (let i = 0; i < totalBits; i++) {
+        if (!tripleSet.has(i)) pool.push(i);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const maxPerStream = Math.min(glitchesPerStream, Math.floor(pool.length / 3));
+      for (let st = 0; st < 3; st++) {
+        for (let k = 0; k < maxPerStream; k++) {
+          const idx = pool[st * maxPerStream + k];
+          streams[st][idx] = streams[st][idx] === 1 ? 0 : 1;
+          marks[st].add(idx);
+        }
+      }
+
+      return { streams, marks, tripleSet, tripleInfo, actualPerStream: maxPerStream };
+    }
+
+    function renderTMRStripsSVG(streams, marks, tripleSet, showMarks, numChars) {
+      const s = t();
+      const W = 720;
+      const charsPerRow = 2; // 16 bits per stacked strip group
+      const totalGroups = Math.max(1, Math.ceil(numChars / charsPerRow));
+      const groupH = 126;
+      const topBar = 44;
+      const padBot = 16;
+      const H = Math.max(300, topBar + totalGroups * groupH + padBot);
+
+      let content = '';
+      // Outer technical frame
+      content += svgEl('rect', {
+        x: 6, y: 6, width: W - 12, height: H - 12, rx: 10,
+        fill: '#fff', stroke: '#000', 'stroke-width': 2.2
+      });
+      content += svgEl('rect', { x: 6, y: 6, width: W - 12, height: 30, rx: 10, fill: '#000' });
+      content += svgEl('rect', { x: 6, y: 24, width: W - 12, height: 12, fill: '#000' });
+      content += svgEl('text', {
+        x: 20, y: 26, fill: '#fff', 'font-family': 'Consolas, monospace',
+        'font-size': 11.5, 'font-weight': 'bold'
+      }, s.tmrStripsTitle);
+
+      const labelW = 94;
+      const startX = labelW + 16;
+      const cell = 24;
+      const charGap = 18;
+      const rowLabels = ['STREAM A', 'STREAM B', 'STREAM C', s.tmrRecoveredLbl];
+
+      for (let g = 0; g < totalGroups; g++) {
+        const gy = topBar + g * groupH + 8;
+        const cStart = g * charsPerRow;
+        const cEnd = Math.min(numChars, cStart + charsPerRow);
+
+        // Character numbers above this strip group
+        for (let ci = cStart; ci < cEnd; ci++) {
+          const localC = ci - cStart;
+          const cxBase = startX + localC * (8 * cell + charGap);
+          content += svgEl('text', {
+            x: cxBase + 4 * cell, y: gy - 3, fill: '#000',
+            'font-family': 'Consolas, monospace', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
+          }, `#${ci + 1}`);
+        }
+
+        // Draw 4 rows: A, B, C, and blank RECOVERED row
+        for (let r = 0; r < 4; r++) {
+          const ry = gy + 4 + r * (cell + (r === 3 ? 5 : 2));
+          const isResultRow = r === 3;
+
+          if (isResultRow) {
+            // Separator line between C and Recovered
+            content += svgEl('line', {
+              x1: 18, y1: ry - 4, x2: W - 18, y2: ry - 4,
+              stroke: '#000', 'stroke-width': 1.2, 'stroke-dasharray': '4,3'
+            });
+          }
+
+          content += svgEl('text', {
+            x: labelW, y: ry + cell * 0.7, fill: '#000',
+            'font-family': 'Consolas, monospace', 'font-size': isResultRow ? 10.5 : 10,
+            'font-weight': isResultRow ? 'bold' : 'normal', 'text-anchor': 'end'
+          }, rowLabels[r]);
+
+          for (let ci = cStart; ci < cEnd; ci++) {
+            const localC = ci - cStart;
+            const cxBase = startX + localC * (8 * cell + charGap);
+            for (let b = 0; b < 8; b++) {
+              const bitIdx = ci * 8 + b;
+              const cx = cxBase + b * cell;
+
+              if (isResultRow) {
+                content += svgEl('rect', {
+                  x: cx, y: ry, width: cell, height: cell,
+                  fill: '#fff', stroke: '#000', 'stroke-width': 1.4
+                });
+                if (showMarks && tripleSet.has(bitIdx)) {
+                  content += svgEl('text', {
+                    x: cx + cell / 2, y: ry + cell * 0.74, fill: '#000',
+                    'font-family': 'Consolas, monospace', 'font-size': 13, 'font-weight': 'bold', 'text-anchor': 'middle'
+                  }, '?');
+                }
+              } else {
+                const val = streams[r][bitIdx];
+                content += svgEl('rect', {
+                  x: cx, y: ry, width: cell, height: cell,
+                  fill: val === 1 ? '#000' : '#fff',
+                  stroke: '#000', 'stroke-width': 0.9
+                });
+                if (showMarks && marks[r].has(bitIdx)) {
+                  const sc = val === 1 ? '#fff' : '#000';
+                  const p = cell * 0.22;
+                  content += svgEl('line', { x1: cx + p, y1: ry + p, x2: cx + cell - p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.8 });
+                  content += svgEl('line', { x1: cx + cell - p, y1: ry + p, x2: cx + p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.8 });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%' }, content);
+      return { svg };
+    }
+
+    function renderTMRRingsSVG(streams, marks, tripleSet, showMarks, numChars) {
+      const s = t();
+      const S = 560;
+      const cx = S / 2;
+      const cy = S / 2 + 12;
+      const rDisc = 236;
+      const rOuter = 222;
+      const ringW = 36;
+      const rInner = rOuter - 3 * ringW; // 114
+      const rHole = 42;
+      const totalBits = Math.max(8, numChars * 8);
+      const step = (2 * Math.PI) / totalBits;
+
+      let content = '';
+      // Outer disc
+      content += svgEl('circle', { cx, cy, r: rDisc, fill: '#fff', stroke: '#000', 'stroke-width': 2.6 });
+
+      // Draw 3 aligned concentric rings: st=0 (outer=A), st=1 (mid=B), st=2 (inner=C)
+      for (let st = 0; st < 3; st++) {
+        const r1 = rOuter - st * ringW;
+        const r0 = r1 - ringW;
+
+        for (let k = 0; k < totalBits; k++) {
+          const a0 = -Math.PI / 2 + k * step;
+          const a1 = a0 + step;
+          const x0 = cx + r0 * Math.cos(a0);
+          const y0 = cy + r0 * Math.sin(a0);
+          const x1 = cx + r1 * Math.cos(a0);
+          const y1 = cy + r1 * Math.sin(a0);
+          const x2 = cx + r1 * Math.cos(a1);
+          const y2 = cy + r1 * Math.sin(a1);
+          const x3 = cx + r0 * Math.cos(a1);
+          const y3 = cy + r0 * Math.sin(a1);
+
+          const largeArc = step > Math.PI ? 1 : 0;
+          const d = [
+            `M ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+            `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+            `A ${r1.toFixed(2)} ${r1.toFixed(2)} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+            `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+            `A ${r0.toFixed(2)} ${r0.toFixed(2)} 0 ${largeArc} 0 ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+            'Z'
+          ].join(' ');
+
+          const val = streams[st][k];
+          content += svgEl('path', {
+            d, fill: val === 1 ? '#000' : '#fff', stroke: '#000', 'stroke-width': 0.85
+          });
+
+          if (showMarks && marks[st].has(k)) {
+            const sc = val === 1 ? '#fff' : '#000';
+            const padR = ringW * 0.24;
+            const padA = step * 0.22;
+            const sx0 = cx + (r0 + padR) * Math.cos(a0 + padA);
+            const sy0 = cy + (r0 + padR) * Math.sin(a0 + padA);
+            const sx1 = cx + (r1 - padR) * Math.cos(a1 - padA);
+            const sy1 = cy + (r1 - padR) * Math.sin(a1 - padA);
+            const sx2 = cx + (r1 - padR) * Math.cos(a0 + padA);
+            const sy2 = cy + (r1 - padR) * Math.sin(a0 + padA);
+            const sx3 = cx + (r0 + padR) * Math.cos(a1 - padA);
+            const sy3 = cy + (r0 + padR) * Math.sin(a1 - padA);
+            content += svgEl('line', { x1: sx0.toFixed(2), y1: sy0.toFixed(2), x2: sx1.toFixed(2), y2: sy1.toFixed(2), stroke: sc, 'stroke-width': 1.8 });
+            content += svgEl('line', { x1: sx2.toFixed(2), y1: sy2.toFixed(2), x2: sx3.toFixed(2), y2: sy3.toFixed(2), stroke: sc, 'stroke-width': 1.8 });
+          }
+        }
+      }
+
+      // Bold radial character separators every 8 bits + character numbers outside rim
+      for (let c = 0; c < numChars; c++) {
+        const a = -Math.PI / 2 + (c * 8) * step;
+        content += svgEl('line', {
+          x1: (cx + rInner * Math.cos(a)).toFixed(2),
+          y1: (cy + rInner * Math.sin(a)).toFixed(2),
+          x2: (cx + (rOuter + 5) * Math.cos(a)).toFixed(2),
+          y2: (cy + (rOuter + 5) * Math.sin(a)).toFixed(2),
+          stroke: '#000', 'stroke-width': c === 0 ? 3 : 2.2
+        });
+
+        const aMid = -Math.PI / 2 + (c * 8 + 4) * step;
+        const rLbl = rDisc + 14;
+        content += svgEl('text', {
+          x: (cx + rLbl * Math.cos(aMid)).toFixed(1),
+          y: (cy + rLbl * Math.sin(aMid) + 4).toFixed(1),
+          fill: '#000', 'font-family': 'Consolas, monospace',
+          'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle'
+        }, `#${c + 1}`);
+      }
+
+      // Start label at 12 o'clock
+      content += svgEl('text', {
+        x: cx + 7, y: cy - rDisc - 12, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold'
+      }, s.svgStartCw);
+
+      // Center hub with A / B / C legend
+      content += svgEl('circle', { cx, cy, r: rHole, fill: '#fff', stroke: '#000', 'stroke-width': 2.2 });
+      content += svgEl('text', {
+        x: cx, y: cy - 52, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
+      }, 'A • B • C');
+      content += svgEl('text', {
+        x: cx, y: cy + 62, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle'
+      }, '2 / 3 VOTE');
+
+      // Bottom caption
+      content += svgEl('text', {
+        x: cx, y: cy + rDisc + 30, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle'
+      }, s.tmrRingsBottom(numChars));
+
+      const svg = svgEl('svg', { viewBox: `0 0 ${S} ${S + 34}`, width: '100%' }, content);
+      return { svg };
+    }
+
+    // ===== PIXEL ART EDITOR (SIDEBAR) & PRINTABLE 8x8 / 16x16 SOLVE GRID =====
     let pxDragValue = null;
 
     function renderPixelEditor() {
       const gridEl = document.getElementById('pixelEditorGrid');
       if (!gridEl) return;
+      gridEl.classList.toggle('size-16', state.pixelSize === 16);
       gridEl.innerHTML = state.pixelGrid
         .map((v, idx) => `<div class="px-cell${v ? ' on' : ''}" data-idx="${idx}"></div>`)
         .join('');
@@ -2300,58 +2808,70 @@
       pxDragValue = null;
     });
 
-    function buildPixelSolveHTML() {
+    function buildPixelSolveHTML(pxSize = 8, standalone = false) {
       const s = t();
-      const cell = 22;
-      const padL = 42;
-      const padT = 22;
-      const w = padL + 8 * cell + 8;
-      const h = padT + 8 * cell + 8;
+      const cell = pxSize === 16 ? 32 : 22;
+      const padL = pxSize === 16 ? 52 : 42;
+      const padT = 24;
+      const w = padL + pxSize * cell + 8;
+      const h = padT + pxSize * cell + 8;
       let inner = '';
 
-      // Column headers 1..8
-      for (let c = 0; c < 8; c++) {
+      // Column headers 1..pxSize
+      for (let c = 0; c < pxSize; c++) {
         inner += svgEl('text', {
           x: padL + c * cell + cell / 2, y: padT - 7,
           fill: '#000', 'font-family': 'Consolas, monospace',
-          'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
+          'font-size': pxSize === 16 ? 10 : 10, 'font-weight': 'bold', 'text-anchor': 'middle'
         }, String(c + 1));
       }
 
-      // Row headers 1..8 + empty 8x8 cells
-      for (let r = 0; r < 8; r++) {
+      // Row headers 1..pxSize + empty cells
+      for (let r = 0; r < pxSize; r++) {
         inner += svgEl('text', {
-          x: padL - 7, y: padT + r * cell + cell * 0.68,
+          x: padL - 7, y: padT + r * cell + cell * 0.66,
           fill: '#000', 'font-family': 'Consolas, monospace',
-          'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'end'
+          'font-size': pxSize === 16 ? 10 : 9.5, 'font-weight': 'bold', 'text-anchor': 'end'
         }, `${s.pixelRowLbl} ${r + 1}`);
 
-        for (let c = 0; c < 8; c++) {
+        for (let c = 0; c < pxSize; c++) {
           inner += svgEl('rect', {
             x: padL + c * cell, y: padT + r * cell,
             width: cell, height: cell,
-            fill: '#fff', stroke: '#000', 'stroke-width': 1.1
+            fill: '#fff', stroke: '#000', 'stroke-width': 1
           });
         }
       }
 
-      // Outer bold border around the 8x8 canvas
+      // Midline guide for 16x16 (every 8 bits = 1 byte!)
+      if (pxSize === 16) {
+        inner += svgEl('line', {
+          x1: padL + 8 * cell, y1: padT, x2: padL + 8 * cell, y2: padT + 16 * cell,
+          stroke: '#000', 'stroke-width': 2.2
+        });
+        inner += svgEl('line', {
+          x1: padL, y1: padT + 8 * cell, x2: padL + 16 * cell, y2: padT + 8 * cell,
+          stroke: '#000', 'stroke-width': 1.8, 'stroke-dasharray': '4,3'
+        });
+      }
+
+      // Outer bold border around the canvas
       inner += svgEl('rect', {
-        x: padL, y: padT, width: 8 * cell, height: 8 * cell,
-        fill: 'none', stroke: '#000', 'stroke-width': 2.2
+        x: padL, y: padT, width: pxSize * cell, height: pxSize * cell,
+        fill: 'none', stroke: '#000', 'stroke-width': 2.4
       });
 
-      const gridSvg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h }, inner);
+      const gridSvg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, width: standalone ? '100%' : w, style: standalone ? 'max-width:580px;' : '' }, inner);
 
       return `
-        <section class="pixel-solve-section">
+        <section class="pixel-solve-section${standalone ? ' standalone' : ''}">
           ${gridSvg}
-          <div class="pixel-solve-info">
-            <h3>${s.pixelSolveTitle}</h3>
+          <div class="pixel-solve-info"${standalone ? ' style="max-width:560px;"' : ''}>
+            <h3>${s.pixelSolveTitle(pxSize)}</h3>
             <ol>
-              <li>${s.pixelStep1}</li>
+              <li>${s.pixelStep1(pxSize)}</li>
               <li>${s.pixelStep2}</li>
-              <li>${s.pixelStep3}</li>
+              <li>${s.pixelStep3(pxSize)}</li>
             </ol>
           </div>
         </section>
@@ -2547,9 +3067,10 @@
         });
       });
 
-      // Render pixel preset chips
+      // Render pixel preset chips (8x8 or 16x16)
       const pxPresetsEl = document.getElementById('pixelPresetsContainer');
-      pxPresetsEl.innerHTML = s.pxPresets
+      const activePxPresets = state.pixelSize === 16 ? s.pxPresets16 : s.pxPresets;
+      pxPresetsEl.innerHTML = activePxPresets
         .map(p => `<button type="button" class="chip" data-px="${p.id}">${escapeHTML(p.label)}</button>`)
         .join('');
       pxPresetsEl.querySelectorAll('.chip').forEach(btn => {
@@ -2579,7 +3100,9 @@
           ? s.defaultTitleEncode
           : (state.mode === 'pixel'
             ? s.defaultTitlePixel
-            : (state.mode === 'compare' ? s.defaultTitleCompare : s.defaultTitleDecode));
+            : (state.mode === 'compare'
+              ? s.defaultTitleCompare
+              : (state.mode === 'tmr' ? s.defaultTitleTmr : s.defaultTitleDecode)));
         document.getElementById('titleInput').value = state.title;
       }
       if (!state.messageCustomized) {
@@ -2591,6 +3114,7 @@
       const isEncode = state.mode === 'encode';
       const isPixel = state.mode === 'pixel';
       const isCompare = state.mode === 'compare';
+      const isTmr = state.mode === 'tmr';
       const showFragUI = state.format === 'blocks' && (isDecode || isPixel);
       const showCorruptUI = isDecode;
 
@@ -2598,24 +3122,27 @@
       document.getElementById('eduNote').innerHTML =
         isCompare
           ? s.eduCompare
-          : (isEncode
-            ? s.eduEncode
-            : (isPixel
-              ? (showFragUI && state.fragmented ? s.eduFrag : s.eduPixel)
-              : (state.corruptMode
-                ? s.eduCorrupt
-                : (showFragUI && state.fragmented ? s.eduFrag : s.eduDecode))));
+          : (isTmr
+            ? s.eduTmr
+            : (isEncode
+              ? s.eduEncode
+              : (isPixel
+                ? (showFragUI && state.fragmented ? s.eduFrag : s.eduPixel)
+                : (state.corruptMode
+                  ? s.eduCorrupt
+                  : (showFragUI && state.fragmented ? s.eduFrag : s.eduDecode)))));
 
       // Toggle mode-specific & format-specific fields
-      document.getElementById('messageField').classList.toggle('hidden', !isDecode);
+      document.getElementById('messageField').classList.toggle('hidden', !(isDecode || isTmr));
       document.getElementById('encodeOptsField').classList.toggle('hidden', !isEncode);
       document.getElementById('pixelEditorField').classList.toggle('hidden', !isPixel);
       document.getElementById('compareInputField').classList.toggle('hidden', !isCompare);
-      document.getElementById('bitWidthField').classList.toggle('hidden', isPixel || isCompare);
-      document.getElementById('formatField').classList.toggle('hidden', isCompare);
-      document.getElementById('densityField').classList.toggle('hidden', isCompare);
-      document.getElementById('optionsField').classList.toggle('hidden', isCompare);
-      document.getElementById('statsBox').classList.toggle('hidden', isCompare);
+      document.getElementById('tmrOptsField').classList.toggle('hidden', !isTmr);
+      document.getElementById('bitWidthField').classList.toggle('hidden', isPixel || isCompare || isTmr);
+      document.getElementById('formatField').classList.toggle('hidden', isCompare || isTmr);
+      document.getElementById('densityField').classList.toggle('hidden', isCompare || isTmr);
+      document.getElementById('optionsField').classList.toggle('hidden', isCompare || isTmr);
+      document.getElementById('statsBox').classList.toggle('hidden', isCompare || isTmr);
       document.getElementById('uppercaseToggleWrap').classList.toggle('hidden', !isDecode);
       document.getElementById('answerSlotsWrap').classList.toggle('hidden', isPixel);
       document.getElementById('cheatToggleWrap').classList.toggle('hidden', isPixel);
@@ -2660,6 +3187,119 @@
         return;
       }
 
+      if (state.mode === 'tmr') {
+        const enc = encodeText(state.message, 8, false);
+        const maxTmrChars = 8; // Keeps 3-stream cells large & super clear on A4
+        const tmrChars = enc.encodedChars.slice(0, maxTmrChars);
+        const tmrBits = enc.bits.slice(0, tmrChars.length * 8);
+        const uniqueItems = getUniqueCheatItems(tmrChars);
+
+        const tmr = generateTMRStreams(
+          tmrBits, tmrChars, state.tmrGlitchesPerStream, state.tmrTripleDamage, state.tmrSeed
+        );
+
+        const layoutLbl = state.tmrLayout === 'rings' ? s.tmrRings : s.tmrStrips;
+        const { svg } = state.tmrLayout === 'rings'
+          ? renderTMRRingsSVG(tmr.streams, tmr.marks, tmr.tripleSet, state.tmrShowMarks, tmrChars.length)
+          : renderTMRStripsSVG(tmr.streams, tmr.marks, tmr.tripleSet, state.tmrShowMarks, tmrChars.length);
+
+        // Parent key in sidebar
+        const parentKeyBox = document.getElementById('parentKeyBox');
+        const keyLines = [
+          `<strong>${s.corruptParentTitle}</strong>`,
+          `• ${s.tmrStreamKey('A / B / C', tmr.actualPerStream)}`
+        ];
+        if (tmr.tripleInfo) {
+          keyLines.push(`• <strong>${escapeHTML(s.tmrTripleKey(tmr.tripleInfo.charNum, tmr.tripleInfo.ch, tmr.tripleInfo.bitPos))}</strong>`);
+        }
+        parentKeyBox.style.display = 'block';
+        parentKeyBox.innerHTML = keyLines.join('<br>');
+
+        const answerHTML = tmrChars.length > 0 ? `
+          <div class="answer-area">
+            <div class="answer-label">${s.answerLblDecode(tmrChars.length)}</div>
+            <div class="answer-slots">
+              ${tmrChars.map((item, idx) =>
+                `<span class="answer-slot${item.ch === ' ' ? ' space-slot' : ''}">${idx + 1}</span>`
+              ).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        const cheatRows = Math.ceil(uniqueItems.length / 3);
+        const cheatInline = uniqueItems.length > 0 && cheatRows <= 4;
+        const cheatPage2 = uniqueItems.length > 0 && !cheatInline;
+        const totalPages = cheatPage2 ? 2 : 1;
+
+        const alertTxt = tmr.tripleInfo
+          ? s.tmrAlertTriple(tmr.actualPerStream)
+          : s.tmrAlertClean(tmr.actualPerStream);
+
+        const page1HTML = `
+          <article class="a4-page">
+            <header class="page-header">
+              <div>
+                <h2 class="page-title">${escapeHTML(state.title || s.defaultTitleTmr)}</h2>
+                <div class="page-subtitle">${s.tmrSubtitle(layoutLbl, tmrChars.length)}</div>
+              </div>
+              <div class="page-meta">
+                <div><strong>${s.tmrBadge}</strong></div>
+                <div>${s.tmrMetaSub}</div>
+              </div>
+            </header>
+
+            <div class="legend-strip">
+              <div class="legend-items">
+                <span class="legend-pair"><span class="bit-sample zero"></span> ${s.legendZeroDecode}</span>
+                <span class="legend-pair"><span class="bit-sample one"></span> ${s.legendOneDecode}</span>
+              </div>
+              <span>${s.tmrLegendRight}</span>
+            </div>
+
+            <div class="corrupt-alert-strip">
+              <span>${alertTxt}</span>
+            </div>
+
+            <div class="puzzle-stage">
+              ${svg}
+            </div>
+
+            ${answerHTML}
+            ${cheatInline ? buildCheatSheetHTML(uniqueItems, 8, false) : ''}
+
+            <footer class="page-footer">
+              <span>${s.footerLeft}</span>
+              <span>${s.footerPage(1, totalPages)}</span>
+            </footer>
+          </article>
+        `;
+
+        const page2HTML = cheatPage2 ? `
+          <article class="a4-page">
+            <header class="page-header">
+              <div>
+                <h2 class="page-title">${escapeHTML(state.title || s.defaultTitleTmr)} ${s.page2TitleSuffix}</h2>
+                <div class="page-subtitle">${s.page2SubDecode(8)}</div>
+              </div>
+              <div class="page-meta">
+                <div><strong>${s.page2MetaTitle(8)}</strong></div>
+                <div>${s.page2MetaCount(uniqueItems.length)}</div>
+              </div>
+            </header>
+
+            ${buildCheatSheetHTML(uniqueItems, 8, true)}
+
+            <footer class="page-footer">
+              <span>${s.footerLeftKey}</span>
+              <span>${s.footerPage(2, 2)}</span>
+            </footer>
+          </article>
+        ` : '';
+
+        document.getElementById('previewArea').innerHTML = page1HTML + page2HTML;
+        return;
+      }
+
       const isDecode = state.mode === 'decode';
       const isEncode = state.mode === 'encode';
       const isPixel = state.mode === 'pixel';
@@ -2701,7 +3341,8 @@
         uniqueItems.length > 0 &&
         !cheatFitsInline;
 
-      const compactSVG = cheatFitsInline || isPixel;
+      const pixelOnPage2 = isPixel && state.pixelSize === 16;
+      const compactSVG = cheatFitsInline || (isPixel && state.pixelSize === 8);
 
       const renderFormat = (bitArr, scratch) => {
         if (state.format === 'blocks') {
@@ -2751,7 +3392,7 @@
       // Update sidebar stats
       document.getElementById('statUsed').textContent = isEncode
         ? s.statBlankReady
-        : (isPixel ? s.statPixelUsed : `${usedBits} ${s.unitBit} (${encodedChars.length} ${s.unitChar})`);
+        : (isPixel ? s.statPixelUsed(state.pixelSize) : `${usedBits} ${s.unitBit} (${encodedChars.length} ${s.unitChar})`);
       document.getElementById('statCap').textContent =
         `${capacity} ${s.unitBit} (${maxCharsFit} ${isPixel ? s.unitByte : s.unitChar})`;
       const fillEl = document.getElementById('statFill');
@@ -2812,14 +3453,14 @@
       }
 
       // Build Page 1
-      const totalPages = cheatOnPage2 ? 2 : 1;
+      const totalPages = (cheatOnPage2 || pixelOnPage2) ? 2 : 1;
       const pageSub = isPixel
-        ? s.pageSubtitlePixel(s.fmtLong[state.format])
+        ? s.pageSubtitlePixel(s.fmtLong[state.format], state.pixelSize)
         : s.pageSubtitle(s.fmtLong[state.format], effectiveBpc);
       const legZero = isPixel ? s.legendZeroPixel : (isEncode ? s.legendZeroEncode : s.legendZeroDecode);
       const legOne = isPixel ? s.legendOnePixel : (isEncode ? s.legendOneEncode : s.legendOneDecode);
-      const legMid = isPixel ? s.legendPixelRow : s.legendChar(effectiveBpc);
-      const legRight = isPixel ? s.legendRightPixel : (isEncode ? s.legendRightEncode : s.legendRightDecode);
+      const legMid = isPixel ? s.legendPixelRow(state.pixelSize) : s.legendChar(effectiveBpc);
+      const legRight = isPixel ? s.legendRightPixel(state.pixelSize) : (isEncode ? s.legendRightEncode : s.legendRightDecode);
 
       const page1HTML = `
         <article class="a4-page">
@@ -2829,7 +3470,7 @@
               <div class="page-subtitle">${pageSub}</div>
             </div>
             <div class="page-meta">
-              <div><strong>${s.modeBadge(effectiveBpc, state.mode)}</strong></div>
+              <div><strong>${s.modeBadge(effectiveBpc, state.mode, state.pixelSize)}</strong></div>
               <div>${s.capMeta(capacity)}</div>
             </div>
           </header>
@@ -2854,7 +3495,7 @@
           </div>
 
           ${answerHTML}
-          ${isPixel ? buildPixelSolveHTML() : ''}
+          ${(isPixel && !pixelOnPage2) ? buildPixelSolveHTML(state.pixelSize, false) : ''}
           ${cheatFitsInline ? buildCheatSheetHTML(uniqueItems, effectiveBpc, false) : ''}
 
           <footer class="page-footer">
@@ -2864,28 +3505,53 @@
         </article>
       `;
 
-      // Build Page 2 if needed
-      const page2HTML = cheatOnPage2 ? `
-        <article class="a4-page">
-          <header class="page-header">
-            <div>
-              <h2 class="page-title">${escapeHTML(state.title || s.defaultTitleDecode)} ${s.page2TitleSuffix}</h2>
-              <div class="page-subtitle">${isEncode ? s.page2SubEncode(state.bitsPerChar) : s.page2SubDecode(state.bitsPerChar)}</div>
-            </div>
-            <div class="page-meta">
-              <div><strong>${s.page2MetaTitle(state.bitsPerChar)}</strong></div>
-              <div>${s.page2MetaCount(uniqueItems.length)}</div>
-            </div>
-          </header>
+      // Build Page 2 if needed (either Cheat Sheet OR 16x16 Pixel Coloring Grid)
+      let page2HTML = '';
+      if (pixelOnPage2) {
+        page2HTML = `
+          <article class="a4-page">
+            <header class="page-header">
+              <div>
+                <h2 class="page-title">${escapeHTML(state.title || s.defaultTitlePixel)} — 16×16</h2>
+                <div class="page-subtitle">${s.pixelPage2Sub(16)}</div>
+              </div>
+              <div class="page-meta">
+                <div><strong>16×16 CANVAS</strong></div>
+                <div>256 bit (32 bayt)</div>
+              </div>
+            </header>
 
-          ${buildCheatSheetHTML(uniqueItems, state.bitsPerChar, true)}
+            ${buildPixelSolveHTML(16, true)}
 
-          <footer class="page-footer">
-            <span>${s.footerLeftKey}</span>
-            <span>${s.footerPage(2, 2)}</span>
-          </footer>
-        </article>
-      ` : '';
+            <footer class="page-footer">
+              <span>${s.footerLeft}</span>
+              <span>${s.footerPage(2, 2)}</span>
+            </footer>
+          </article>
+        `;
+      } else if (cheatOnPage2) {
+        page2HTML = `
+          <article class="a4-page">
+            <header class="page-header">
+              <div>
+                <h2 class="page-title">${escapeHTML(state.title || s.defaultTitleDecode)} ${s.page2TitleSuffix}</h2>
+                <div class="page-subtitle">${isEncode ? s.page2SubEncode(state.bitsPerChar) : s.page2SubDecode(state.bitsPerChar)}</div>
+              </div>
+              <div class="page-meta">
+                <div><strong>${s.page2MetaTitle(state.bitsPerChar)}</strong></div>
+                <div>${s.page2MetaCount(uniqueItems.length)}</div>
+              </div>
+            </header>
+
+            ${buildCheatSheetHTML(uniqueItems, state.bitsPerChar, true)}
+
+            <footer class="page-footer">
+              <span>${s.footerLeftKey}</span>
+              <span>${s.footerPage(2, 2)}</span>
+            </footer>
+          </article>
+        `;
+      }
 
       document.getElementById('previewArea').innerHTML = page1HTML + page2HTML;
     }
@@ -2930,6 +3596,50 @@
 
     document.getElementById('compareInput').addEventListener('input', e => {
       state.compareValue = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll('#pixelSizeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pixelSizeGroup .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const newSize = Number(btn.dataset.pxsize);
+        if (state.pixelSize !== newSize) {
+          state.pixelSize = newSize;
+          state.pixelGrid = parsePixelPreset(newSize === 16 ? 'dino16' : 'rocket');
+          applyUILanguage();
+          renderPixelEditor();
+          render();
+        }
+      });
+    });
+
+    document.querySelectorAll('#tmrLayoutGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tmrLayoutGroup .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tmrLayout = btn.dataset.tmrlayout;
+        render();
+      });
+    });
+
+    document.getElementById('tmrDiffSelect').addEventListener('change', e => {
+      state.tmrGlitchesPerStream = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById('shuffleTmrBtn').addEventListener('click', () => {
+      state.tmrSeed = (state.tmrSeed + 109) % 100000;
+      render();
+    });
+
+    document.getElementById('tmrTripleDamage').addEventListener('change', e => {
+      state.tmrTripleDamage = e.target.checked;
+      render();
+    });
+
+    document.getElementById('tmrShowMarks').addEventListener('change', e => {
+      state.tmrShowMarks = e.target.checked;
       render();
     });
 

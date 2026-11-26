@@ -8,11 +8,12 @@
 
 ## Features / Özellikler
 
-### 4 Interactive Modes / 4 Farklı Mod
+### 5 Interactive Modes / 5 Farklı Mod
 1. **Decode (`🔍 Şifre Çöz`):** Encode any secret text into continuous black-and-white (`1`/`0`) squares across a storage medium. All unused capacity is still rendered as empty (`0`) cells so kids grasp fixed storage size and continuity.
 2. **Encode Own (`✏️ Sen Şifrele` — Reverse Puzzle):** Prints a completely blank disk/card plus a full alphabet Cheat Sheet on Page 2 so kids can color in `1`s with a pencil and challenge parents to decode their secret message!
-3. **Hidden Pixel Art (`🎨 Piksel Resim` — 8×8 Bitmap):** Draw an 8×8 black-and-white image (or pick presets like Rocket, Heart, Alien, Smiley, Star). Each row equals **1 byte (8 bits)**, written directly to any disk format with a blank printable 8×8 grid at the bottom to solve.
+3. **Hidden Pixel Art (`🎨 Piksel Resim` — 8×8 & 16×16 Bitmap):** Draw an `8×8` (64-bit) or `16×16` (256-bit) black-and-white image (or pick presets like Rocket, Heart, Alien, Dino, Shuttle, Castle, Cat). Encodes directly onto any disk format with a printable blank grid to solve (`8×8` inline on Page 1; large `16×16` canvas on Page 2).
 4. **8 • 16 • 32 • 64-Bit Comparison Chart (`📏 8–64 Bit Kartı`):** Enter any letter, number, or emoji (`A`, `Ş`, `42`, `2026`, `🚀`) to print a proportional visual poster showing why 8-bit maxes out at `255`, 16-bit at `65,535`, and why emojis need 32-bit!
+5. **3-Stream Data Recovery (`🛡️ 3-Stream TMR` — Majority Voting):** Writes 3 redundant copies (`STREAM A`, `STREAM B`, `STREAM C`) either as **3 Parallel Strips** (with a blank `RECOVERED` strip below) or **3 Aligned Concentric Disc Rings**. Each stream has different bit scratches so kids recover bits via **2-of-3 majority voting** — plus an optional **Triple-Damaged Bit (`?`)** scratched in all 3 streams that must be deduced from context!
 
 ### 5 Storage Media & Frames / 5 Depolama Formatı
 - **🧱 File System Blocks (FS Blocks):** Fixed-size blocks (`BLOCK 00`, `BLOCK 01`, ...) with optional **🔀 Fragmentation (FAT Treasure Hunt)** mode where blocks link in scattered order (`NEXT → B07`, `■ EOF`).
