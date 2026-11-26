@@ -38,13 +38,7 @@ No build step, no server, no dependencies required:
 3. Click **Print A4 / Save PDF** (`Ctrl+P`). The sidebar hides automatically and only crisp vector A4 sheets are printed.
 
 ---
-
-## Deploying to GitHub Pages / GitHub Pages ile Yayınlama
-
-1. Create a new public repository on GitHub (e.g., `bit-puzzle`).
-2. Upload `index.html`, `README.md`, and `LICENSE` (or push this folder via Git).
-3. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch (`main` / `/root`)**.
-4. Your live app will be available at `https://<username>.github.io/bit-puzzle/`.
+ `metegokhan.github.io/bit-puzzle/`.
 
 ---
 
