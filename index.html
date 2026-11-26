@@ -1105,8 +1105,8 @@
         lblTmrLayout: '3-Stream Görünümü',
         tmrStrips: '📊 3 Şerit',
         tmrStripsSub: 'Alt alta kolay',
-        tmrRings: '💿 3 Eş Halka',
-        tmrRingsSub: 'CD / Disk izi',
+        tmrRings: '💿 Kaydırmalı CD',
+        tmrRingsSub: '120° Interleaved',
         lblTmrDiff: 'Zorluk (Hasar Yoğunluğu)',
         tmrEasy: 'Kolay (Stream başı 2 hata)',
         tmrMed: 'Orta (Stream başı 4 hata)',
@@ -1121,7 +1121,7 @@
         tmrLegendRight: '2/3 Çoğunluk Kuralı: A, B, C aynı sütunda 2 siyahsa → 1, 2 beyazsa → 0!',
         tmrStripsTitle: '3 PARALEL VERİ AKIŞI (STREAM A / B / C)  •  2/3 OY ÇOKLUĞU İLE KURTAR',
         tmrRecoveredLbl: 'KURTARILAN',
-        tmrRingsBottom: (chars) => `3-STREAM EŞMERKEZLİ DİSK (A=DIŞ • B=ORTA • C=İÇ)  •  ${chars} HARF (${chars * 8} DİLİM)`,
+        tmrRingsBottom: (chars) => `KAYDIRMALI 3-STREAM CD (▶A: 0° DIŞ • ▶B: +120° ORTA • ▶C: +240° İÇ)  •  ${chars} HARF`,
         tmrTripleKey: (cNum, ch, bPos) => `❓ ORTAK HASAR (3'ünde de bozuk): ${cNum}. harf ('${ch}') → ${bPos}. bit`,
         tmrStreamKey: (name, cnt) => `Stream ${name}: ${cnt} ayrı bit hasarlı`,
         pxPresets16: [
@@ -1307,8 +1307,8 @@
         lblTmrLayout: '3-Stream Layout',
         tmrStrips: '📊 3 Strips',
         tmrStripsSub: 'Stacked rows',
-        tmrRings: '💿 3 Aligned Rings',
-        tmrRingsSub: 'CD / Disc tracks',
+        tmrRings: '💿 Interleaved CD',
+        tmrRingsSub: '120° phase offset',
         lblTmrDiff: 'Difficulty (Glitch Density)',
         tmrEasy: 'Easy (2 glitches / stream)',
         tmrMed: 'Medium (4 glitches / stream)',
@@ -1323,7 +1323,7 @@
         tmrLegendRight: '2-of-3 Majority Rule: If 2 of (A, B, C) are black → 1, if 2 are white → 0!',
         tmrStripsTitle: '3 PARALLEL DATA STREAMS (STREAM A / B / C)  •  RECOVER BY 2-OF-3 MAJORITY VOTE',
         tmrRecoveredLbl: 'RECOVERED',
-        tmrRingsBottom: (chars) => `3-STREAM CONCENTRIC DISC (A=OUTER • B=MID • C=INNER)  •  ${chars} CHARS (${chars * 8} SLICES)`,
+        tmrRingsBottom: (chars) => `INTERLEAVED 3-STREAM CD (▶A: 0° OUTER • ▶B: +120° MID • ▶C: +240° INNER)  •  ${chars} CHARS`,
         tmrTripleKey: (cNum, ch, bPos) => `❓ TRIPLE-DAMAGED (all 3 streams): Char #${cNum} ('${ch}') → bit ${bPos}`,
         tmrStreamKey: (name, cnt) => `Stream ${name}: ${cnt} single-stream glitches`,
         pxPresets16: [
@@ -2673,116 +2673,149 @@
 
     function renderTMRRingsSVG(streams, marks, tripleSet, showMarks, numChars) {
       const s = t();
-      const S = 560;
+      const S = 580;
       const cx = S / 2;
-      const cy = S / 2 + 18;
-      const rDisc = 236;
-      const rOuter = 222;
-      const ringW = 36;
-      const rInner = rOuter - 3 * ringW; // 114
-      const rHole = 42;
-      const totalBits = Math.max(8, numChars * 8);
-      const step = (2 * Math.PI) / totalBits;
+      const cy = S / 2 + 12;
+      const rDisc = 246;
+      const rHole = 34;
+      const rClamp = 58;
+
+      // 3 Interleaved CLV Bands (uniform ~14px square cells, 120° phase offset so a radial scratch never hits the same char 3 times!)
+      // Stream A (outer, 0° / 12 o'clock): 3 rings (r=187..229)
+      // Stream B (middle, +120° / 4 o'clock): 3 rings (r=137..179)
+      // Stream C (inner, +240° / 8 o'clock): 4 rings (r=73..129) -> capacity = 176 bits (22 chars!)
+      const bands = [
+        { name: 'A', stIdx: 0, rStart: 187, numRings: 3, ringW: 14, startAngle: -Math.PI / 2, badgeR: rDisc + 14 },
+        { name: 'B', stIdx: 1, rStart: 137, numRings: 3, ringW: 14, startAngle: -Math.PI / 2 + (2 * Math.PI) / 3, badgeR: rDisc + 14 },
+        { name: 'C', stIdx: 2, rStart: 73,  numRings: 4, ringW: 14, startAngle: -Math.PI / 2 + (4 * Math.PI) / 3, badgeR: rDisc + 14 }
+      ];
 
       let content = '';
-      // Outer disc
+      // Outer CD disc & inner edge
       content += svgEl('circle', { cx, cy, r: rDisc, fill: '#fff', stroke: '#000', 'stroke-width': 2.6 });
+      content += svgEl('circle', { cx, cy, r: rDisc - 5, fill: 'none', stroke: '#000', 'stroke-width': 0.7 });
 
-      // Draw 3 aligned concentric rings: st=0 (outer=A), st=1 (mid=B), st=2 (inner=C)
-      for (let st = 0; st < 3; st++) {
-        const r1 = rOuter - st * ringW;
-        const r0 = r1 - ringW;
+      // Subtle dashed band divider circles between A/B and B/C
+      content += svgEl('circle', { cx, cy, r: 183, fill: 'none', stroke: '#000', 'stroke-width': 1.4, 'stroke-dasharray': '5,3' });
+      content += svgEl('circle', { cx, cy, r: 133, fill: 'none', stroke: '#000', 'stroke-width': 1.4, 'stroke-dasharray': '5,3' });
 
-        for (let k = 0; k < totalBits; k++) {
-          const a0 = -Math.PI / 2 + k * step;
-          const a1 = a0 + step;
-          const x0 = cx + r0 * Math.cos(a0);
-          const y0 = cy + r0 * Math.sin(a0);
-          const x1 = cx + r1 * Math.cos(a0);
-          const y1 = cy + r1 * Math.sin(a0);
-          const x2 = cx + r1 * Math.cos(a1);
-          const y2 = cy + r1 * Math.sin(a1);
-          const x3 = cx + r0 * Math.cos(a1);
-          const y3 = cy + r0 * Math.sin(a1);
+      for (const band of bands) {
+        const st = band.stIdx;
+        const streamBits = streams[st] || [];
+        const streamMarks = marks[st] || new Set();
+        let bitIdx = 0;
 
-          const largeArc = step > Math.PI ? 1 : 0;
-          const d = [
-            `M ${x0.toFixed(2)} ${y0.toFixed(2)}`,
-            `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
-            `A ${r1.toFixed(2)} ${r1.toFixed(2)} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
-            `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
-            `A ${r0.toFixed(2)} ${r0.toFixed(2)} 0 ${largeArc} 0 ${x0.toFixed(2)} ${y0.toFixed(2)}`,
-            'Z'
-          ].join(' ');
+        // Read inner-to-outer within each band (just like a real CD!)
+        for (let ri = 0; ri < band.numRings; ri++) {
+          const r0 = band.rStart + ri * band.ringW;
+          const r1 = r0 + band.ringW;
+          const rMid = (r0 + r1) / 2;
+          const circumference = 2 * Math.PI * rMid;
+          // Roughly square cells, rounded down to multiple of 8 so 8-bit chars align neatly
+          const count = Math.max(24, Math.floor((circumference / band.ringW) / 8) * 8);
+          const step = (2 * Math.PI) / count;
 
-          const val = streams[st][k];
-          content += svgEl('path', {
-            d, fill: val === 1 ? '#000' : '#fff', stroke: '#000', 'stroke-width': 0.85
-          });
+          for (let k = 0; k < count; k++) {
+            const a0 = band.startAngle + k * step;
+            const a1 = a0 + step;
+            const x0 = cx + r0 * Math.cos(a0);
+            const y0 = cy + r0 * Math.sin(a0);
+            const x1 = cx + r1 * Math.cos(a0);
+            const y1 = cy + r1 * Math.sin(a0);
+            const x2 = cx + r1 * Math.cos(a1);
+            const y2 = cy + r1 * Math.sin(a1);
+            const x3 = cx + r0 * Math.cos(a1);
+            const y3 = cy + r0 * Math.sin(a1);
 
-          if (showMarks && marks[st].has(k)) {
-            const sc = val === 1 ? '#fff' : '#000';
-            const padR = ringW * 0.24;
-            const padA = step * 0.22;
-            const sx0 = cx + (r0 + padR) * Math.cos(a0 + padA);
-            const sy0 = cy + (r0 + padR) * Math.sin(a0 + padA);
-            const sx1 = cx + (r1 - padR) * Math.cos(a1 - padA);
-            const sy1 = cy + (r1 - padR) * Math.sin(a1 - padA);
-            const sx2 = cx + (r1 - padR) * Math.cos(a0 + padA);
-            const sy2 = cy + (r1 - padR) * Math.sin(a0 + padA);
-            const sx3 = cx + (r0 + padR) * Math.cos(a1 - padA);
-            const sy3 = cy + (r0 + padR) * Math.sin(a1 - padA);
-            content += svgEl('line', { x1: sx0.toFixed(2), y1: sy0.toFixed(2), x2: sx1.toFixed(2), y2: sy1.toFixed(2), stroke: sc, 'stroke-width': 1.8 });
-            content += svgEl('line', { x1: sx2.toFixed(2), y1: sy2.toFixed(2), x2: sx3.toFixed(2), y2: sy3.toFixed(2), stroke: sc, 'stroke-width': 1.8 });
+            const largeArc = step > Math.PI ? 1 : 0;
+            const d = [
+              `M ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+              `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+              `A ${r1.toFixed(2)} ${r1.toFixed(2)} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+              `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+              `A ${r0.toFixed(2)} ${r0.toFixed(2)} 0 ${largeArc} 0 ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+              'Z'
+            ].join(' ');
+
+            const val = bitIdx < streamBits.length ? streamBits[bitIdx] : 0;
+            content += svgEl('path', {
+              d, fill: val === 1 ? '#000' : '#fff', stroke: '#000', 'stroke-width': 0.75
+            });
+
+            if (showMarks && streamMarks.has(bitIdx)) {
+              const sc = val === 1 ? '#fff' : '#000';
+              const padR = band.ringW * 0.22;
+              const padA = step * 0.22;
+              const sx0 = cx + (r0 + padR) * Math.cos(a0 + padA);
+              const sy0 = cy + (r0 + padR) * Math.sin(a0 + padA);
+              const sx1 = cx + (r1 - padR) * Math.cos(a1 - padA);
+              const sy1 = cy + (r1 - padR) * Math.sin(a1 - padA);
+              const sx2 = cx + (r1 - padR) * Math.cos(a0 + padA);
+              const sy2 = cy + (r1 - padR) * Math.sin(a0 + padA);
+              const sx3 = cx + (r0 + padR) * Math.cos(a1 - padA);
+              const sy3 = cy + (r0 + padR) * Math.sin(a1 - padA);
+              content += svgEl('line', { x1: sx0.toFixed(2), y1: sy0.toFixed(2), x2: sx1.toFixed(2), y2: sy1.toFixed(2), stroke: sc, 'stroke-width': 1.7 });
+              content += svgEl('line', { x1: sx2.toFixed(2), y1: sy2.toFixed(2), x2: sx3.toFixed(2), y2: sy3.toFixed(2), stroke: sc, 'stroke-width': 1.7 });
+            }
+
+            bitIdx++;
+          }
+
+          // 8-bit character separators inside this ring
+          for (let k = 0; k < count; k += 8) {
+            const a = band.startAngle + k * step;
+            content += svgEl('line', {
+              x1: (cx + r0 * Math.cos(a)).toFixed(2),
+              y1: (cy + r0 * Math.sin(a)).toFixed(2),
+              x2: (cx + r1 * Math.cos(a)).toFixed(2),
+              y2: (cy + r1 * Math.sin(a)).toFixed(2),
+              stroke: '#000', 'stroke-width': k === 0 ? 2.6 : 1.9
+            });
           }
         }
-      }
 
-      // Bold radial character separators every 8 bits + character numbers outside rim
-      for (let c = 0; c < numChars; c++) {
-        const a = -Math.PI / 2 + (c * 8) * step;
+        // Bold start radial line across the band + crisp pill badge (▶ A, ▶ B, ▶ C) outside the rim
+        const rBandOuter = band.rStart + band.numRings * band.ringW;
+        const aS = band.startAngle;
         content += svgEl('line', {
-          x1: (cx + rInner * Math.cos(a)).toFixed(2),
-          y1: (cy + rInner * Math.sin(a)).toFixed(2),
-          x2: (cx + (rOuter + 5) * Math.cos(a)).toFixed(2),
-          y2: (cy + (rOuter + 5) * Math.sin(a)).toFixed(2),
-          stroke: '#000', 'stroke-width': c === 0 ? 3 : 2.2
+          x1: (cx + band.rStart * Math.cos(aS)).toFixed(2),
+          y1: (cy + band.rStart * Math.sin(aS)).toFixed(2),
+          x2: (cx + (rDisc + 4) * Math.cos(aS)).toFixed(2),
+          y2: (cy + (rDisc + 4) * Math.sin(aS)).toFixed(2),
+          stroke: '#000', 'stroke-width': 2.2, 'stroke-dasharray': band.name === 'A' ? 'none' : '4,2'
         });
 
-        const aMid = -Math.PI / 2 + (c * 8 + 4) * step;
-        const rLbl = rDisc + 14;
+        const bx = cx + (rDisc + 18) * Math.cos(aS);
+        const by = cy + (rDisc + 18) * Math.sin(aS);
+        content += svgEl('rect', {
+          x: (bx - 16).toFixed(1), y: (by - 9).toFixed(1), width: 32, height: 18, rx: 9,
+          fill: '#000'
+        });
         content += svgEl('text', {
-          x: (cx + rLbl * Math.cos(aMid)).toFixed(1),
-          y: (cy + rLbl * Math.sin(aMid) + 3.5).toFixed(1),
-          fill: '#000', 'font-family': 'Consolas, monospace',
-          'font-size': numChars > 10 ? 9.5 : 11, 'font-weight': 'bold', 'text-anchor': 'middle'
-        }, `#${c + 1}`);
+          x: bx.toFixed(1), y: (by + 3.8).toFixed(1), fill: '#fff',
+          'font-family': 'Consolas, monospace', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
+        }, `▶${band.name}`);
       }
 
-      // Start label at 12 o'clock (positioned cleanly above rim numbers)
-      content += svgEl('text', {
-        x: cx, y: cy - rDisc - 26, fill: '#000',
-        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle'
-      }, s.svgStartCw);
-
-      // Center hub with A / B / C legend
+      // Center clamping ring & spindle hole
+      content += svgEl('circle', { cx, cy, r: rClamp, fill: '#fff', stroke: '#000', 'stroke-width': 1.2, 'stroke-dasharray': '4,3' });
       content += svgEl('circle', { cx, cy, r: rHole, fill: '#fff', stroke: '#000', 'stroke-width': 2.2 });
       content += svgEl('text', {
-        x: cx, y: cy - 52, fill: '#000',
-        'font-family': 'Consolas, monospace', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
-      }, 'A • B • C');
+        x: cx, y: cy - rHole - 8, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle'
+      }, '120° OFFSET');
       content += svgEl('text', {
-        x: cx, y: cy + 62, fill: '#000',
-        'font-family': 'Consolas, monospace', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle'
+        x: cx, y: cy + rHole + 14, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle'
       }, '2 / 3 VOTE');
 
       // Bottom caption
       content += svgEl('text', {
-        x: cx, y: cy + rDisc + 30, fill: '#000',
-        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle'
+        x: cx, y: cy + rDisc + 38, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle'
       }, s.tmrRingsBottom(numChars));
 
-      const svg = svgEl('svg', { viewBox: `0 0 ${S} ${S + 34}`, width: '100%' }, content);
+      const svg = svgEl('svg', { viewBox: `0 0 ${S} ${S + 46}`, width: '100%' }, content);
       return { svg };
     }
 
@@ -3203,7 +3236,7 @@
 
       if (state.mode === 'tmr') {
         const enc = encodeText(state.message, 8, false);
-        const maxTmrChars = state.tmrLayout === 'rings' ? 16 : 24;
+        const maxTmrChars = state.tmrLayout === 'rings' ? 22 : 24;
         const tmrOverflow = enc.encodedChars.length > maxTmrChars;
         const tmrChars = enc.encodedChars.slice(0, maxTmrChars);
         const tmrBits = enc.bits.slice(0, tmrChars.length * 8);
