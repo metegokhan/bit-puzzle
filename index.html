@@ -2556,12 +2556,30 @@
     function renderTMRStripsSVG(streams, marks, tripleSet, showMarks, numChars) {
       const s = t();
       const W = 720;
-      const charsPerRow = 2; // 16 bits per stacked strip group
+      let charsPerRow = 2;
+      let cell = 24;
+      let charGap = 18;
+      let groupH = 124;
+      let labelW = 94;
+
+      if (numChars > 15) {
+        charsPerRow = 4;
+        cell = 16;
+        charGap = 10;
+        groupH = 92;
+        labelW = 84;
+      } else if (numChars > 8) {
+        charsPerRow = 3;
+        cell = 19;
+        charGap = 14;
+        groupH = 104;
+        labelW = 88;
+      }
+
       const totalGroups = Math.max(1, Math.ceil(numChars / charsPerRow));
-      const groupH = 126;
       const topBar = 44;
       const padBot = 16;
-      const H = Math.max(300, topBar + totalGroups * groupH + padBot);
+      const H = Math.max(280, topBar + totalGroups * groupH + padBot);
 
       let content = '';
       // Outer technical frame
@@ -2576,10 +2594,7 @@
         'font-size': 11.5, 'font-weight': 'bold'
       }, s.tmrStripsTitle);
 
-      const labelW = 94;
-      const startX = labelW + 16;
-      const cell = 24;
-      const charGap = 18;
+      const startX = labelW + 14;
       const rowLabels = ['STREAM A', 'STREAM B', 'STREAM C', s.tmrRecoveredLbl];
 
       for (let g = 0; g < totalGroups; g++) {
@@ -2599,20 +2614,19 @@
 
         // Draw 4 rows: A, B, C, and blank RECOVERED row
         for (let r = 0; r < 4; r++) {
-          const ry = gy + 4 + r * (cell + (r === 3 ? 5 : 2));
+          const ry = gy + 4 + r * (cell + (r === 3 ? 4 : 2));
           const isResultRow = r === 3;
 
           if (isResultRow) {
-            // Separator line between C and Recovered
             content += svgEl('line', {
-              x1: 18, y1: ry - 4, x2: W - 18, y2: ry - 4,
+              x1: 18, y1: ry - 3, x2: W - 18, y2: ry - 3,
               stroke: '#000', 'stroke-width': 1.2, 'stroke-dasharray': '4,3'
             });
           }
 
           content += svgEl('text', {
-            x: labelW, y: ry + cell * 0.7, fill: '#000',
-            'font-family': 'Consolas, monospace', 'font-size': isResultRow ? 10.5 : 10,
+            x: labelW, y: ry + cell * 0.72, fill: '#000',
+            'font-family': 'Consolas, monospace', 'font-size': cell < 18 ? 9 : (isResultRow ? 10 : 9.5),
             'font-weight': isResultRow ? 'bold' : 'normal', 'text-anchor': 'end'
           }, rowLabels[r]);
 
@@ -2626,12 +2640,12 @@
               if (isResultRow) {
                 content += svgEl('rect', {
                   x: cx, y: ry, width: cell, height: cell,
-                  fill: '#fff', stroke: '#000', 'stroke-width': 1.4
+                  fill: '#fff', stroke: '#000', 'stroke-width': 1.3
                 });
                 if (showMarks && tripleSet.has(bitIdx)) {
                   content += svgEl('text', {
-                    x: cx + cell / 2, y: ry + cell * 0.74, fill: '#000',
-                    'font-family': 'Consolas, monospace', 'font-size': 13, 'font-weight': 'bold', 'text-anchor': 'middle'
+                    x: cx + cell / 2, y: ry + cell * 0.76, fill: '#000',
+                    'font-family': 'Consolas, monospace', 'font-size': Math.max(10, cell * 0.56), 'font-weight': 'bold', 'text-anchor': 'middle'
                   }, '?');
                 }
               } else {
@@ -2639,13 +2653,13 @@
                 content += svgEl('rect', {
                   x: cx, y: ry, width: cell, height: cell,
                   fill: val === 1 ? '#000' : '#fff',
-                  stroke: '#000', 'stroke-width': 0.9
+                  stroke: '#000', 'stroke-width': 0.85
                 });
                 if (showMarks && marks[r].has(bitIdx)) {
                   const sc = val === 1 ? '#fff' : '#000';
                   const p = cell * 0.22;
-                  content += svgEl('line', { x1: cx + p, y1: ry + p, x2: cx + cell - p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.8 });
-                  content += svgEl('line', { x1: cx + cell - p, y1: ry + p, x2: cx + p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.8 });
+                  content += svgEl('line', { x1: cx + p, y1: ry + p, x2: cx + cell - p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.6 });
+                  content += svgEl('line', { x1: cx + cell - p, y1: ry + p, x2: cx + p, y2: ry + cell - p, stroke: sc, 'stroke-width': 1.6 });
                 }
               }
             }
@@ -2661,7 +2675,7 @@
       const s = t();
       const S = 560;
       const cx = S / 2;
-      const cy = S / 2 + 12;
+      const cy = S / 2 + 18;
       const rDisc = 236;
       const rOuter = 222;
       const ringW = 36;
@@ -2739,16 +2753,16 @@
         const rLbl = rDisc + 14;
         content += svgEl('text', {
           x: (cx + rLbl * Math.cos(aMid)).toFixed(1),
-          y: (cy + rLbl * Math.sin(aMid) + 4).toFixed(1),
+          y: (cy + rLbl * Math.sin(aMid) + 3.5).toFixed(1),
           fill: '#000', 'font-family': 'Consolas, monospace',
-          'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle'
+          'font-size': numChars > 10 ? 9.5 : 11, 'font-weight': 'bold', 'text-anchor': 'middle'
         }, `#${c + 1}`);
       }
 
-      // Start label at 12 o'clock
+      // Start label at 12 o'clock (positioned cleanly above rim numbers)
       content += svgEl('text', {
-        x: cx + 7, y: cy - rDisc - 12, fill: '#000',
-        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold'
+        x: cx, y: cy - rDisc - 26, fill: '#000',
+        'font-family': 'Consolas, monospace', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle'
       }, s.svgStartCw);
 
       // Center hub with A / B / C legend
@@ -3189,7 +3203,8 @@
 
       if (state.mode === 'tmr') {
         const enc = encodeText(state.message, 8, false);
-        const maxTmrChars = 8; // Keeps 3-stream cells large & super clear on A4
+        const maxTmrChars = state.tmrLayout === 'rings' ? 16 : 24;
+        const tmrOverflow = enc.encodedChars.length > maxTmrChars;
         const tmrChars = enc.encodedChars.slice(0, maxTmrChars);
         const tmrBits = enc.bits.slice(0, tmrChars.length * 8);
         const uniqueItems = getUniqueCheatItems(tmrChars);
@@ -3211,6 +3226,9 @@
         ];
         if (tmr.tripleInfo) {
           keyLines.push(`• <strong>${escapeHTML(s.tmrTripleKey(tmr.tripleInfo.charNum, tmr.tripleInfo.ch, tmr.tripleInfo.bitPos))}</strong>`);
+        }
+        if (tmrOverflow) {
+          keyLines.push(`<span style="color:#b91c1c;font-weight:700;">${escapeHTML(s.warnOverflow(maxTmrChars))}</span>`);
         }
         parentKeyBox.style.display = 'block';
         parentKeyBox.innerHTML = keyLines.join('<br>');
